@@ -168,7 +168,7 @@
       <div class="q has-ic" id="q-competitors"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span>
         <span class="no">04 / 06</span>
         <h3 id="ha-competitors"></h3>
-        <p class="help">Optional – up to 3 competitors. Start typing a name or write your own.</p>
+        <p class="help">Optional – up to 3 competitors. Pick a name from the list, or <b>type any other competitor</b> that is not on the list.</p>
         <div class="ctl rowset" id="comp-rows"></div>
         <button class="tbtn" type="button" id="comp-add">+ Add another competitor</button>
         <div class="qerr" hidden></div>
@@ -287,6 +287,12 @@ window.CSM = (function () {
   var FACTORS = [["newCustomers", "New customers / listings"], ["range", "Product range & novelties"], ["price", "Price level"], ["promotions", "Promotions & campaigns"],
     ["stock", "Stock availability & delivery"], ["marketing", "Marketing & POS materials"], ["online", "Online / marketplaces"], ["fairs", "Trade fairs & events"],
     ["team", "Sales team / agents"], ["demand", "Market demand & economy"], ["other", "Other"]];
+  /* negative factors have their own wording; ids shared with FACTORS keep the same meaning (price, demand, stock, range, online, marketing, other) */
+  var NEG_FACTORS = [["lostCustomers", "Loss of customers / delistings"], ["demand", "Weak market demand & economy"], ["footfall", "Lower footfall in retail stores"],
+    ["price", "Prices too high / price pressure"], ["competition", "Stronger competition"], ["online", "Online discounters & marketplaces"],
+    ["stock", "Stock shortages & late deliveries"], ["range", "Product range not suited to the market"], ["marketing", "Too little marketing & POS support"],
+    ["payments", "Customer payment problems"], ["other", "Other"]];
+  function negLbl(id) { for (var i = 0; i < NEG_FACTORS.length; i++) if (NEG_FACTORS[i][0] === id) return NEG_FACTORS[i][1]; return lbl(FACTORS, id); }
   var REASONS = [["price", "Price"], ["range", "Product range"], ["brand", "Brand awareness"], ["marketing", "Marketing"], ["availability", "Availability / delivery"], ["online", "Online presence"], ["terms", "Terms / service"]];
   var AREAS = [["product", "Product"], ["pricing", "Pricing"], ["marketing", "Marketing"], ["salesSupport", "Sales support"], ["logistics", "Logistics"], ["online", "Online"], ["internal", "Internal / organisation"], ["other", "Other"]];
   var SUGG_AREAS = AREAS.filter(function (a) { return a[0] !== "internal"; });
@@ -345,7 +351,7 @@ window.CSM = (function () {
 
   return {
     MARKETS: MARKETS, Q: Q, SCALE: SCALE, DEMO: DEMO,
-    FIRST_OPEN_MONTH: FIRST_OPEN_MONTH, LAST_OPEN_MONTH: LAST_OPEN_MONTH, setFor: setFor, entrySet: entrySet, SETS: SETS, A: A, FACTORS: FACTORS, REASONS: REASONS, AREAS: AREAS, SUGG_AREAS: SUGG_AREAS, VS: VS, COMPETITORS: COMPETITORS, lbl: lbl,
+    FIRST_OPEN_MONTH: FIRST_OPEN_MONTH, LAST_OPEN_MONTH: LAST_OPEN_MONTH, setFor: setFor, entrySet: entrySet, SETS: SETS, A: A, FACTORS: FACTORS, NEG_FACTORS: NEG_FACTORS, negLbl: negLbl, REASONS: REASONS, AREAS: AREAS, SUGG_AREAS: SUGG_AREAS, VS: VS, COMPETITORS: COMPETITORS, lbl: lbl,
     monthKey: monthKey, monthLabel: monthLabel, recentMonths: recentMonths,
     submit: submit, results: results, remove: remove, resetDemo: resetDemo, esc: esc
   };
@@ -382,12 +388,12 @@ window.CSM = (function () {
   });
   document.querySelectorAll("[data-factors]").forEach(function (box) {
     var n = box.getAttribute("data-factors") + "F";
-    box.innerHTML = C.FACTORS.map(function (f) { return '<label><input type="checkbox" name="' + n + '" value="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join("");
+    box.innerHTML = (box.getAttribute("data-factors") === "neg" ? C.NEG_FACTORS : C.FACTORS).map(function (f) { return '<label><input type="checkbox" name="' + n + '" value="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join("");
   });
   $("comp-list").innerHTML = C.COMPETITORS.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join("");
   $("comp-rows").innerHTML = [0, 1, 2].map(function (i) {
     return '<div class="crow" id="crow' + i + '"' + (i ? " hidden" : "") + '><div class="crow-h">Competitor ' + (i + 1) + '</div>'
-      + '<div class="fld"><label for="c' + i + '-name">Name</label><input id="c' + i + '-name" type="text" list="comp-list" maxlength="80" autocomplete="off"></div>'
+      + '<div class="fld"><label for="c' + i + '-name">Name</label><input id="c' + i + '-name" type="text" list="comp-list" maxlength="80" autocomplete="off" placeholder="Choose from the list or type another name"><span class="hint-sm">Not on the list? Just type the competitor\'s name.</span></div>'
       + '<div class="fld"><span class="lbl" id="c' + i + '-rl">Why are they more successful?</span><div class="pick sm" role="group" aria-labelledby="c' + i + '-rl">'
       + C.REASONS.map(function (r) { return '<label><input type="checkbox" name="c' + i + '-reasons" value="' + r[0] + '"><span>' + esc(r[1]) + '</span></label>'; }).join("") + '</div></div>'
       + '<div class="fld"><label for="c' + i + '-comment">Comment (optional)</label><input id="c' + i + '-comment" type="text" maxlength="300"></div></div>';
@@ -595,11 +601,11 @@ window.CSM = (function () {
       : "Your feedback has been received. If you need to correct something, send the form again for the same month – the latest version is kept.";
     if (r.set === "annual2026") {
       $("done-eb").textContent = r.country + " · " + C.SETS.annual2026.title;
-      var fl = function (ids, other) { return ids.map(function (x) { return x === "other" && other ? "Other: " + other : C.lbl(C.FACTORS, x); }).join(", "); };
+      var fl = function (ids, other, neg) { return ids.map(function (x) { return x === "other" && other ? "Other: " + other : neg ? C.negLbl(x) : C.lbl(C.FACTORS, x); }).join(", "); };
       var ar = [
         ["Year 2026", r.yearRating + " / 5 · " + C.lbl(C.VS, r.vs2025).toLowerCase() + " than 2025"],
         ["Positive factors", fl(r.posFactors, r.posOther)],
-        ["Negative factors", fl(r.negFactors, r.negOther)],
+        ["Negative factors", fl(r.negFactors, r.negOther, true)],
         ["Competitors named", r.competitors.length ? r.competitors.map(function (c) { return c.name; }).join(", ") : "–"],
         ["Suggestions for 2027", String(r.suggestions.length)],
         ["Immediate measures", String(r.measures.length)]

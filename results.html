@@ -138,6 +138,12 @@
 .r-foot{margin-top:9mm;padding-top:3mm;display:flex;justify-content:space-between;gap:4mm;flex-wrap:wrap;font-size:7pt;color:var(--muted);letter-spacing:.04em}
 
 /* annual review report */
+.r-fb{display:grid;grid-template-columns:minmax(0,1fr) 30mm 5mm;gap:1.8mm 2.5mm;align-items:center}
+.r-fb .lab{font-size:8pt;line-height:1.25}
+.r-fb .trk{position:relative;height:3.6mm;background:var(--wash)}
+.r-fb .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 .5mm .5mm 0}
+.r-fb.pos .fill{background:var(--ok)}.r-fb.neg .fill{background:var(--bad)}
+.r-fb .val{font-size:8pt;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 .r-kpi .v.txt{font-size:11.5pt;line-height:1.25;font-weight:500;min-height:9mm;display:flex;align-items:flex-end}
 .r-tri{display:flex;height:5mm;border-radius:.8mm;overflow:hidden;background:var(--wash)}
 .r-tri .better{background:var(--ok)}.r-tri .same{background:var(--muted);opacity:.45}.r-tri .worse{background:var(--bad)}
@@ -312,6 +318,12 @@ window.CSM = (function () {
   var FACTORS = [["newCustomers", "New customers / listings"], ["range", "Product range & novelties"], ["price", "Price level"], ["promotions", "Promotions & campaigns"],
     ["stock", "Stock availability & delivery"], ["marketing", "Marketing & POS materials"], ["online", "Online / marketplaces"], ["fairs", "Trade fairs & events"],
     ["team", "Sales team / agents"], ["demand", "Market demand & economy"], ["other", "Other"]];
+  /* negative factors have their own wording; ids shared with FACTORS keep the same meaning (price, demand, stock, range, online, marketing, other) */
+  var NEG_FACTORS = [["lostCustomers", "Loss of customers / delistings"], ["demand", "Weak market demand & economy"], ["footfall", "Lower footfall in retail stores"],
+    ["price", "Prices too high / price pressure"], ["competition", "Stronger competition"], ["online", "Online discounters & marketplaces"],
+    ["stock", "Stock shortages & late deliveries"], ["range", "Product range not suited to the market"], ["marketing", "Too little marketing & POS support"],
+    ["payments", "Customer payment problems"], ["other", "Other"]];
+  function negLbl(id) { for (var i = 0; i < NEG_FACTORS.length; i++) if (NEG_FACTORS[i][0] === id) return NEG_FACTORS[i][1]; return lbl(FACTORS, id); }
   var REASONS = [["price", "Price"], ["range", "Product range"], ["brand", "Brand awareness"], ["marketing", "Marketing"], ["availability", "Availability / delivery"], ["online", "Online presence"], ["terms", "Terms / service"]];
   var AREAS = [["product", "Product"], ["pricing", "Pricing"], ["marketing", "Marketing"], ["salesSupport", "Sales support"], ["logistics", "Logistics"], ["online", "Online"], ["internal", "Internal / organisation"], ["other", "Other"]];
   var SUGG_AREAS = AREAS.filter(function (a) { return a[0] !== "internal"; });
@@ -381,7 +393,7 @@ window.CSM = (function () {
 
   return {
     MARKETS: MARKETS, Q: Q, SCALE: SCALE, DEMO: DEMO,
-    FIRST_OPEN_MONTH: FIRST_OPEN_MONTH, LAST_OPEN_MONTH: LAST_OPEN_MONTH, setFor: setFor, entrySet: entrySet, SETS: SETS, A: A, FACTORS: FACTORS, REASONS: REASONS, AREAS: AREAS, SUGG_AREAS: SUGG_AREAS, VS: VS, COMPETITORS: COMPETITORS, lbl: lbl,
+    FIRST_OPEN_MONTH: FIRST_OPEN_MONTH, LAST_OPEN_MONTH: LAST_OPEN_MONTH, setFor: setFor, entrySet: entrySet, SETS: SETS, A: A, FACTORS: FACTORS, NEG_FACTORS: NEG_FACTORS, negLbl: negLbl, REASONS: REASONS, AREAS: AREAS, SUGG_AREAS: SUGG_AREAS, VS: VS, COMPETITORS: COMPETITORS, lbl: lbl,
     monthKey: monthKey, monthLabel: monthLabel, recentMonths: recentMonths,
     submit: submit, results: results, remove: remove, move: move, resetDemo: resetDemo, esc: esc
   };
@@ -871,7 +883,7 @@ window.CSM = (function () {
 
   /* ---------- annual review 2026: results page ---------- */
   function curSet() { return S.month === "all" ? "monthly" : C.setFor(S.month); }
-  function fl(ids, other) { return (ids || []).map(function (x) { return x === "other" ? (other ? "Other: " + other : "Other") : C.lbl(C.FACTORS, x); }); }
+  function fl(ids, other, neg) { return (ids || []).map(function (x) { return x === "other" ? (other ? "Other: " + other : "Other") : neg ? C.negLbl(x) : C.lbl(C.FACTORS, x); }); }
   function canonComp(name) {
     var n = norm(name);
     for (var i = 0; i < C.COMPETITORS.length; i++) {
@@ -894,7 +906,7 @@ window.CSM = (function () {
       + stat("Better than 2025", better + ' <small>/ ' + n + '</small>', "markets", "positive")
       + stat("Worse than 2025", worse + ' <small>/ ' + n + '</small>', "markets", "negative")
       + stat("Top positive", pos.length ? pos[0].n + ' <small>markets</small>' : "–", pos.length ? C.lbl(C.FACTORS, pos[0].k) : "", "positive")
-      + stat("Top negative", neg.length ? neg[0].n + ' <small>markets</small>' : "–", neg.length ? C.lbl(C.FACTORS, neg[0].k) : "", "negative")
+      + stat("Top negative", neg.length ? neg[0].n + ' <small>markets</small>' : "–", neg.length ? C.negLbl(neg[0].k) : "", "negative")
       + '</div>';
     h += coverage(L);
     h += '<div class="block"><div class="lh"><span>Answers by market</span><span class="muted" style="font-size:12px;letter-spacing:.06em">Click a row for all answers</span></div>'
@@ -903,7 +915,7 @@ window.CSM = (function () {
         var vs = e.vs2025 === "better" ? '<span class="yes">Better</span>' : e.vs2025 === "worse" ? '<span class="no">Worse</span>' : '<span class="na">Same</span>';
         return '<tr data-key="' + esc(e.key) + '" tabindex="0"><td class="who"><b>' + flag(e.country) + esc(e.country) + '</b><span>' + esc(e.name) + '</span></td>'
           + '<td style="white-space:nowrap">' + dots(e.yearRating) + e.yearRating + '</td><td>' + vs + '</td>'
-          + '<td class="fsm">' + esc(fl(e.posFactors, e.posOther).join(", ")) + '</td><td class="fsm">' + esc(fl(e.negFactors, e.negOther).join(", ")) + '</td>'
+          + '<td class="fsm">' + esc(fl(e.posFactors, e.posOther).join(", ")) + '</td><td class="fsm">' + esc(fl(e.negFactors, e.negOther, true).join(", ")) + '</td>'
           + '<td class="fsm">' + esc((e.competitors || []).map(function (c) { return canonComp(c.name); }).join(", ") || "–") + '</td>'
           + '<td class="muted" style="white-space:nowrap;font-size:12.5px">' + esc(fmtDate(e.submittedAt)) + (e.revisions ? ' · edited' : '') + '</td></tr>';
       }).join("") + '</tbody></table></div></div>';
@@ -931,7 +943,7 @@ window.CSM = (function () {
       [C.A.vs2025, C.lbl(C.VS, e.vs2025)],
       [C.A.posFactors, fl(e.posFactors, e.posOther).join(", ") || "–"],
       ["Most important positive factor", e.posDetail || "–"],
-      [C.A.negFactors, fl(e.negFactors, e.negOther).join(", ") || "–"],
+      [C.A.negFactors, fl(e.negFactors, e.negOther, true).join(", ") || "–"],
       ["Most important negative factor", e.negDetail || "–"],
       [C.A.competitors, lines(e.competitors, function (c) { return c.name + " – " + c.reasons.map(function (r) { return C.lbl(C.REASONS, r); }).join(", ") + (c.comment ? ". " + c.comment : ""); })],
       [C.A.suggestions, lines(e.suggestions, function (x) { return "[" + C.lbl(C.AREAS, x.area) + "] " + x.text; })],
@@ -946,7 +958,7 @@ window.CSM = (function () {
     head.push("Sent", "Times edited");
     var rows = L.map(function (e) {
       var r = [e.month, e.country, e.name, e.yearRating, C.lbl(C.VS, e.vs2025), (e.posFactors || []).map(function (x) { return C.lbl(C.FACTORS, x); }).join(", "), e.posOther || "", e.posDetail || "",
-        (e.negFactors || []).map(function (x) { return C.lbl(C.FACTORS, x); }).join(", "), e.negOther || "", e.negDetail || ""];
+        (e.negFactors || []).map(function (x) { return C.negLbl(x); }).join(", "), e.negOther || "", e.negDetail || ""];
       [0, 1, 2].forEach(function (i) { var c = (e.competitors || [])[i]; r.push(c ? c.name : "", c ? c.reasons.map(function (x) { return C.lbl(C.REASONS, x); }).join(", ") : "", c ? c.comment : ""); });
       [0, 1, 2].forEach(function (i) { var x = (e.suggestions || [])[i]; r.push(x ? C.lbl(C.AREAS, x.area) : "", x ? x.text : ""); });
       [0, 1, 2].forEach(function (i) { var x = (e.measures || [])[i]; r.push(x ? C.lbl(C.AREAS, x.area) : "", x ? x.text : ""); });
@@ -977,7 +989,7 @@ window.CSM = (function () {
       + kpi("Better than 2025", vs.better.length + ' <small>/ ' + n + '</small>', pct(vs.better.length, n) + "% of answering markets", "positive")
       + kpi("Worse than 2025", vs.worse.length + ' <small>/ ' + n + '</small>', pct(vs.worse.length, n) + "% of answering markets", "negative")
       + kpi("Top positive factor", pos.length ? esc(C.lbl(C.FACTORS, pos[0].k)) : "–", pos.length ? "named by " + pos[0].n + " of " + n + " markets" : "", "positive", "txt")
-      + kpi("Top negative factor", neg.length ? esc(C.lbl(C.FACTORS, neg[0].k)) : "–", neg.length ? "named by " + neg[0].n + " of " + n + " markets" : "", "negative", "txt")
+      + kpi("Top negative factor", neg.length ? esc(C.negLbl(neg[0].k)) : "–", neg.length ? "named by " + neg[0].n + " of " + n + " markets" : "", "negative", "txt")
       + '</div>';
 
     /* the year 2026 */
@@ -993,21 +1005,20 @@ window.CSM = (function () {
       + '<div class="r-tril"><div><b class="yes">Better · ' + vs.better.length + '</b>' + mkList(vs.better) + '</div><div><b>About the same · ' + vs.same.length + '</b>' + mkList(vs.same) + '</div><div><b class="no">Worse · ' + vs.worse.length + '</b>' + mkList(vs.worse) + '</div></div></div>'
       + '</section>';
 
-    /* what drove sales: butterfly chart, negative left, positive right */
+    /* what drove sales: positive and negative factors, each ranked, on one shared scale */
     var fmax = 1;
-    C.FACTORS.forEach(function (f) { fmax = Math.max(fmax, posT[f[0]] || 0, negT[f[0]] || 0); });
-    var order = C.FACTORS.filter(function (f) { return (posT[f[0]] || 0) + (negT[f[0]] || 0) > 0; })
-      .sort(function (a, b) { if (a[0] === "other") return 1; if (b[0] === "other") return -1; return ((posT[b[0]] || 0) + (negT[b[0]] || 0)) - ((posT[a[0]] || 0) + (negT[a[0]] || 0)); });
-    function bar(cnt, side) { var w = cnt / fmax * 82; return cnt ? (side === "l" ? '<span class="n">' + cnt + '</span><span class="b" style="width:' + w.toFixed(1) + '%"></span>' : '<span class="b" style="width:' + w.toFixed(1) + '%"></span><span class="n">' + cnt + '</span>') : '<span class="n z">0</span>'; }
-    var others = [];
-    L.forEach(function (e) {
-      if (e.posOther) others.push({ c: e.country, t: e.posOther, s: "+" });
-      if (e.negOther) others.push({ c: e.country, t: e.negOther, s: "–" });
-    });
+    Object.keys(posT).forEach(function (k) { fmax = Math.max(fmax, posT[k]); });
+    Object.keys(negT).forEach(function (k) { fmax = Math.max(fmax, negT[k]); });
+    function fchart(T, list, cls, otherField) {
+      var rows = list.filter(function (f) { return T[f[0]]; }).sort(function (a, b) { if (a[0] === "other") return 1; if (b[0] === "other") return -1; return T[b[0]] - T[a[0]]; });
+      var oth = L.filter(function (e) { return e[otherField]; }).map(function (e) { return esc(e[otherField]) + ' (' + esc(e.country) + ')'; });
+      return rows.length ? '<div class="r-fb ' + cls + '">' + rows.map(function (f) {
+        return '<span class="lab">' + esc(f[1]) + '</span><span class="trk"><span class="fill" style="width:' + (T[f[0]] / fmax * 100).toFixed(1) + '%"></span></span><span class="val">' + T[f[0]] + '</span>';
+      }).join("") + '</div>' + (oth.length ? '<p class="r-oth"><b>Other:</b> ' + oth.join(" · ") + '</p>' : '') : '<p class="list">No factors named.</p>';
+    }
     h += '<section class="r-sec"><h2>' + hh("positive", "What drove sales in 2026") + '<span>number of markets naming each factor (up to 3 each)</span></h2>'
-      + '<div class="r-div"><span class="hd l">Negative impact</span><span class="hd c">Factor</span><span class="hd r">Positive impact</span>'
-      + order.map(function (f) { return '<span class="l">' + bar(negT[f[0]] || 0, "l") + '</span><span class="lab">' + esc(f[1]) + '</span><span class="r">' + bar(posT[f[0]] || 0, "r") + '</span>'; }).join("")
-      + '</div>' + (others.length ? '<p class="r-oth"><b>Other factors named:</b> ' + others.map(function (o) { return esc(o.c) + ' (' + o.s + ') ' + esc(o.t); }).join(" · ") + '</p>' : '');
+      + '<div class="r-two"><div class="r-panel"><h3>Positive impact</h3><p class="note">' + L.filter(function (e) { return (e.posFactors || []).length; }).length + ' markets</p>' + fchart(posT, C.FACTORS, "pos", "posOther") + '</div>'
+      + '<div class="r-panel"><h3>Negative impact</h3><p class="note">' + L.filter(function (e) { return (e.negFactors || []).length; }).length + ' markets</p>' + fchart(negT, C.NEG_FACTORS, "neg", "negOther") + '</div></div>';
     function quotes(field) {
       var q = L.filter(function (e) { return e[field]; }).sort(function (a, b) { return a.country.localeCompare(b.country); });
       return q.length ? '<ul class="r-q">' + q.map(function (e) { return '<li>' + flag(e.country) + '<div><b>' + esc(e.country) + '</b>' + esc(e[field]) + '</div></li>'; }).join("") + '</ul>' : '<p class="list">No descriptions given.</p>';
@@ -1066,7 +1077,7 @@ window.CSM = (function () {
       + rows.map(function (e) {
         var v = e.vs2025 === "better" ? '<span class="yes">Better</span>' : e.vs2025 === "worse" ? '<span class="no">Worse</span>' : 'Same';
         return '<tr><td class="mk">' + flag(e.country) + esc(e.country) + '</td><td style="white-space:nowrap">' + dots(e.yearRating) + e.yearRating + '</td><td>' + v + '</td>'
-          + '<td class="sm">' + esc(fl(e.posFactors, e.posOther).join(", ")) + '</td><td class="sm">' + esc(fl(e.negFactors, e.negOther).join(", ")) + '</td>'
+          + '<td class="sm">' + esc(fl(e.posFactors, e.posOther).join(", ")) + '</td><td class="sm">' + esc(fl(e.negFactors, e.negOther, true).join(", ")) + '</td>'
           + '<td class="sm">' + esc((e.competitors || []).map(function (c) { return canonComp(c.name); }).join(", ") || "–") + '</td></tr>';
       }).join("") + '</tbody></table></section>';
 
@@ -1101,11 +1112,12 @@ window.CSM = (function () {
       var mea = [["logistics", "Secure stock of the 20 best-selling styles before spring."], ["internal", "One contact person for each market at headquarters."], ["marketing", "Send POS materials for SS27 by February."], ["pricing", "Review the price list for the online channel."], ["salesSupport", "Weekly sell-out report from the key accounts."]];
       var comps = [["Triumph", ["brand", "availability"]], ["Anita", ["range"]], ["Calzedonia / Intimissimi", ["price", "marketing"]], ["Hunkemöller", ["marketing", "online"]], ["Felina", ["terms"]], ["Mey", ["brand", "range"]]];
       var F = ["newCustomers", "range", "price", "promotions", "stock", "marketing", "online", "fairs", "team", "demand"];
+      var NF = ["lostCustomers", "demand", "footfall", "price", "competition", "online", "stock", "range", "marketing", "payments"];
       mk.forEach(function (c, i) {
         var r = { name: "Example " + (i + 1), country: c, month: "2026-11", set: "annual2026",
           yearRating: [4, 3, 4, 2, 3, 4, 3, 5, 2, 4, 4, 3, 3, 4][i], vs2025: ["better", "same", "better", "worse", "same", "better", "worse", "better", "worse", "better", "better", "same", "worse", "better"][i],
           posFactors: [F[i % 10], F[(i + 3) % 10]].concat(i % 3 ? [F[(i + 6) % 10]] : []), posOther: "", posDetail: i % 4 === 3 ? "" : ppos[i % ppos.length],
-          negFactors: [F[(i + 4) % 10], F[(i + 7) % 10]].concat(i === 5 ? ["other"] : []), negOther: i === 5 ? "Exchange rate" : "", negDetail: i % 5 === 4 ? "" : pneg[i % pneg.length],
+          negFactors: [NF[(i + 4) % 10], NF[(i + 7) % 10]].concat(i === 5 ? ["other"] : []), negOther: i === 5 ? "Exchange rate" : "", negDetail: i % 5 === 4 ? "" : pneg[i % pneg.length],
           competitors: (i % 4 === 2 ? [] : [comps[i % comps.length]].concat(i % 2 ? [comps[(i + 2) % comps.length]] : [])).map(function (x, j) { return { name: x[0], reasons: x[1], comment: (i + j) % 3 === 0 ? "Very visible in the main shopping centres." : "" }; }),
           suggestions: i % 3 === 2 ? [] : [{ area: sug[i % sug.length][0], text: sug[i % sug.length][1] }].concat(i % 2 ? [{ area: sug[(i + 2) % sug.length][0], text: sug[(i + 2) % sug.length][1] }] : []),
           measures: [{ area: mea[i % mea.length][0], text: mea[i % mea.length][1] }].concat(i % 3 === 0 ? [{ area: mea[(i + 1) % mea.length][0], text: mea[(i + 1) % mea.length][1] }] : []) };

@@ -28,6 +28,7 @@ const LAST_OPEN_MONTH = "2026-11";   /* answers are accepted only for months fro
 const SET_BY_MONTH = { "2026-11": "annual2026" };
 const setFor = (month) => SET_BY_MONTH[month] || "monthly";
 const FACTORS = ["newCustomers", "range", "price", "promotions", "stock", "marketing", "online", "fairs", "team", "demand", "other"];
+const NEG_FACTORS = ["lostCustomers", "demand", "footfall", "price", "competition", "online", "stock", "range", "marketing", "payments", "other"];
 const REASONS = ["price", "range", "brand", "marketing", "availability", "online", "terms"];
 const AREAS = ["product", "pricing", "marketing", "salesSupport", "logistics", "online", "internal", "other"];
 const SUGG_AREAS = AREAS.filter((a) => a !== "internal");
@@ -85,7 +86,7 @@ function validateAnnual(b, base) {
     posFactors: pick(b.posFactors, FACTORS, 3),
     posOther: "",
     posDetail: str(b.posDetail, 1500),
-    negFactors: pick(b.negFactors, FACTORS, 3),
+    negFactors: pick(b.negFactors, NEG_FACTORS, 3),
     negOther: "",
     negDetail: str(b.negDetail, 1500),
     competitors: (Array.isArray(b.competitors) ? b.competitors : [])
