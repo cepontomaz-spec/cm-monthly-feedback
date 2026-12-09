@@ -67,6 +67,10 @@ function safeEq(a, b) {
   return d === 0;
 }
 
+/* question sets by month (keep in step with submit.mjs) */
+const SET_BY_MONTH = { "2026-11": "annual2026" };
+const setFor = (month) => SET_BY_MONTH[month] || "monthly";
+
 /* ---- function ---- */
 export default async (req) => {
   const auth = authorized(req);
@@ -98,6 +102,8 @@ export default async (req) => {
     if (!rec) return json({ error: "not_found" }, 404);
     const newKey = month + key.slice(7);
     if (newKey === key) return json({ ok: true, key, entry: rec });
+    /* answers can only move between months that use the same questions */
+    if ((rec.set || setFor(rec.month)) !== setFor(month)) return json({ error: "set_mismatch" }, 409);
     if (await s.get(newKey, { type: "json" })) return json({ error: "exists" }, 409);
     const entry = { ...rec, key: newKey, month, movedFrom: rec.month };
     await s.setJSON(newKey, entry);

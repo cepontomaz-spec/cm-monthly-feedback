@@ -27,10 +27,10 @@
 <main>
 <div class="hero lace-edge"><div class="wrap narrow">
   <div class="sec-h">
-    <h1>Monthly feedback</h1>
-    <div class="eb">Country Sales Managers</div>
-    <p class="sub">Eight short questions about your market. You can send your answers again to correct them – the latest version is kept.</p>
-    <div class="hero-meta"><span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>8 questions</span><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>About 5 minutes</span><span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><b id="hero-month"></b></span></div>
+    <h1 id="hero-title">Monthly feedback</h1>
+    <div class="eb" id="hero-eb">Country Sales Managers</div>
+    <p class="sub" id="hero-sub">Eight short questions about your market. You can send your answers again to correct them – the latest version is kept.</p>
+    <div class="hero-meta"><span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span id="hm-q">8 questions</span></span><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="hm-min">About 5 minutes</span></span><span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><b id="hero-month"></b></span></div>
   </div>
 </div></div>
 <section class="wrap narrow">
@@ -44,11 +44,12 @@
           <div class="fld"><label for="country">Country / market</label><select id="country" name="country"><option value="">Choose…</option></select></div>
           <div class="fld"><label for="month">Feedback for month</label><select id="month" name="month"></select></div>
         </div>
-        <p class="help" style="margin-top:10px">Choose the month your feedback is about – usually the month that has just ended.</p>
+        <p class="help" style="margin-top:10px" id="month-help">Choose the month your feedback is about – usually the month that has just ended.</p>
         <div class="fld" id="w-other" style="margin-top:14px" hidden><label for="countryOther">Which market?</label><input id="countryOther" type="text" maxlength="60"></div>
         <div class="qerr" hidden></div>
       </div>
 
+      <div class="qset" id="set-monthly">
       <div class="grp">Sales and activities</div>
       <div class="q has-ic" id="q-salesRating"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-sales"/></svg></span>
         <span class="no">01 / 08</span>
@@ -126,6 +127,71 @@
         <div class="ctl yn" role="radiogroup" aria-labelledby="h-stockInfo" data-yn="stockInfo"></div>
         <div class="qerr" hidden></div>
       </div>
+      </div>
+
+      <div class="qset" id="set-annual2026" hidden>
+      <div class="grp">The year 2026</div>
+      <div class="q has-ic" id="q-yearRating"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-sales"/></svg></span>
+        <span class="no">01 / 06</span>
+        <h3 id="ha-yearRating"></h3>
+        <p class="help">1 = very poor, 5 = excellent</p>
+        <div class="ctl scale" role="radiogroup" aria-labelledby="ha-yearRating" data-scale="yearRating"></div>
+        <div class="follow">
+          <h4 id="ha-vs2025"></h4>
+          <div class="yn" role="radiogroup" aria-labelledby="ha-vs2025" data-choice="vs2025"></div>
+        </div>
+        <div class="qerr" hidden></div>
+      </div>
+
+      <div class="grp">What drove sales</div>
+      <div class="q has-ic" id="q-posFactors"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-positive"/></svg></span>
+        <span class="no">02 / 06</span>
+        <h3 id="ha-posFactors"></h3>
+        <p class="help">Choose up to 3.</p>
+        <div class="ctl pick" role="group" aria-labelledby="ha-posFactors" data-factors="pos"></div>
+        <div class="fld" id="w-posOther" style="margin-top:12px" hidden><label for="posOther">Other factor – please name it</label><input id="posOther" type="text" maxlength="200"></div>
+        <div class="fld" style="margin-top:14px"><label for="posDetail">Describe the most important one (optional)</label><textarea id="posDetail" maxlength="1500"></textarea></div>
+        <div class="qerr" hidden></div>
+      </div>
+
+      <div class="q has-ic" id="q-negFactors"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-negative"/></svg></span>
+        <span class="no">03 / 06</span>
+        <h3 id="ha-negFactors"></h3>
+        <p class="help">Choose up to 3.</p>
+        <div class="ctl pick" role="group" aria-labelledby="ha-negFactors" data-factors="neg"></div>
+        <div class="fld" id="w-negOther" style="margin-top:12px" hidden><label for="negOther">Other factor – please name it</label><input id="negOther" type="text" maxlength="200"></div>
+        <div class="fld" style="margin-top:14px"><label for="negDetail">Describe the most important one (optional)</label><textarea id="negDetail" maxlength="1500"></textarea></div>
+        <div class="qerr" hidden></div>
+      </div>
+
+      <div class="grp">Competitors</div>
+      <div class="q has-ic" id="q-competitors"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span>
+        <span class="no">04 / 06</span>
+        <h3 id="ha-competitors"></h3>
+        <p class="help">Optional – up to 3 competitors. Start typing a name or write your own.</p>
+        <div class="ctl rowset" id="comp-rows"></div>
+        <button class="tbtn" type="button" id="comp-add">+ Add another competitor</button>
+        <div class="qerr" hidden></div>
+      </div>
+      <datalist id="comp-list"></datalist>
+
+      <div class="grp">2027</div>
+      <div class="q has-ic" id="q-suggestions"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-wishes"/></svg></span>
+        <span class="no">05 / 06</span>
+        <h3 id="ha-suggestions"></h3>
+        <p class="help">Optional – up to 3 suggestions, each with the area it concerns.</p>
+        <div class="ctl rowset" id="sugg-rows"></div>
+        <div class="qerr" hidden></div>
+      </div>
+
+      <div class="q has-ic" id="q-measures"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>
+        <span class="no">06 / 06</span>
+        <h3 id="ha-measures"></h3>
+        <p class="help">At least one, up to 3 – related to sales or otherwise.</p>
+        <div class="ctl rowset" id="meas-rows"></div>
+        <div class="qerr" hidden></div>
+      </div>
+      </div>
     </div>
 
     <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
@@ -192,6 +258,42 @@ window.CSM = (function () {
     return out;
   }
 
+  /* ---------- question sets by month ----------
+     Add a month to SET_BY_MONTH when its questions differ from the monthly ones (keep submit.mjs and results.mjs in step).
+     October 2026 is archived: the survey only offers months from FIRST_OPEN_MONTH on; its answers stay on the results page. */
+  var FIRST_OPEN_MONTH = "2026-11";
+  var LAST_OPEN_MONTH = "2026-11";   /* the survey offers only months from FIRST_OPEN_MONTH to LAST_OPEN_MONTH */
+  var SET_BY_MONTH = { "2026-11": "annual2026" };
+  function setFor(month) { return SET_BY_MONTH[month] || "monthly"; }
+  function entrySet(e) { return (e && e.set) || setFor(e && e.month); }
+  var SETS = {
+    monthly: { title: "Monthly feedback", eyebrow: "Country Sales Managers", questions: 8, minutes: 5,
+      sub: "Eight short questions about your market. You can send your answers again to correct them – the latest version is kept.",
+      monthHelp: "Choose the month your feedback is about – usually the month that has just ended." },
+    annual2026: { title: "Annual review 2026", eyebrow: "Country Sales Managers · year-end feedback", questions: 6, minutes: 10,
+      sub: "Six questions about the year 2026 in your market and your ideas for 2027. You can send your answers again to correct them – the latest version is kept.",
+      monthHelp: "The annual review 2026 is collected under November 2026." }
+  };
+  /* annual review 2026 */
+  var A = {
+    yearRating: "How would you assess the year 2026 overall in terms of sales performance?",
+    vs2025: "Compared with 2025, your sales in 2026 were…",
+    posFactors: "List the factors that had a positive impact on sales.",
+    negFactors: "List the factors that had a negative impact on sales.",
+    competitors: "Which of our competitors are more successful in terms of sales, and why?",
+    suggestions: "Provide suggestions for achieving better sales in 2027.",
+    measures: "List up to 3 measures that you consider essential for immediate implementation (whether related to sales or otherwise)."
+  };
+  var FACTORS = [["newCustomers", "New customers / listings"], ["range", "Product range & novelties"], ["price", "Price level"], ["promotions", "Promotions & campaigns"],
+    ["stock", "Stock availability & delivery"], ["marketing", "Marketing & POS materials"], ["online", "Online / marketplaces"], ["fairs", "Trade fairs & events"],
+    ["team", "Sales team / agents"], ["demand", "Market demand & economy"], ["other", "Other"]];
+  var REASONS = [["price", "Price"], ["range", "Product range"], ["brand", "Brand awareness"], ["marketing", "Marketing"], ["availability", "Availability / delivery"], ["online", "Online presence"], ["terms", "Terms / service"]];
+  var AREAS = [["product", "Product"], ["pricing", "Pricing"], ["marketing", "Marketing"], ["salesSupport", "Sales support"], ["logistics", "Logistics"], ["online", "Online"], ["internal", "Internal / organisation"], ["other", "Other"]];
+  var SUGG_AREAS = AREAS.filter(function (a) { return a[0] !== "internal"; });
+  var VS = [["better", "Better"], ["same", "About the same"], ["worse", "Worse"]];
+  var COMPETITORS = ["Triumph", "Anita", "Felina", "Chantelle", "PrimaDonna / Marie Jo", "Simone Pérèle", "Mey", "Calzedonia / Intimissimi", "Hunkemöller"];
+  function lbl(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i][1]; return id || ""; }
+
   /* ---------- storage: Netlify functions, or this browser when opened from disk ---------- */
   var DEMO = location.protocol === "file:";
   var DEMO_KEY = "lisca-csm-demo";
@@ -243,6 +345,7 @@ window.CSM = (function () {
 
   return {
     MARKETS: MARKETS, Q: Q, SCALE: SCALE, DEMO: DEMO,
+    FIRST_OPEN_MONTH: FIRST_OPEN_MONTH, LAST_OPEN_MONTH: LAST_OPEN_MONTH, setFor: setFor, entrySet: entrySet, SETS: SETS, A: A, FACTORS: FACTORS, REASONS: REASONS, AREAS: AREAS, SUGG_AREAS: SUGG_AREAS, VS: VS, COMPETITORS: COMPETITORS, lbl: lbl,
     monthKey: monthKey, monthLabel: monthLabel, recentMonths: recentMonths,
     submit: submit, results: results, remove: remove, resetDemo: resetDemo, esc: esc
   };
@@ -260,6 +363,7 @@ window.CSM = (function () {
 
   /* question texts */
   Object.keys(Q).forEach(function (k) { var h = $("h-" + k); if (h) h.textContent = Q[k]; });
+  Object.keys(C.A).forEach(function (k) { var h = $("ha-" + k); if (h) h.textContent = C.A[k]; });
 
   /* controls */
   document.querySelectorAll("[data-scale]").forEach(function (box) {
@@ -272,18 +376,63 @@ window.CSM = (function () {
     var n = box.getAttribute("data-yn");
     box.innerHTML = '<label><input type="radio" name="' + n + '" value="yes"><span>Yes</span></label><label><input type="radio" name="' + n + '" value="no"><span>No</span></label>';
   });
+  document.querySelectorAll("[data-choice]").forEach(function (box) {
+    var n = box.getAttribute("data-choice");
+    box.innerHTML = C.VS.map(function (o) { return '<label><input type="radio" name="' + n + '" value="' + o[0] + '"><span>' + esc(o[1]) + '</span></label>'; }).join("");
+  });
+  document.querySelectorAll("[data-factors]").forEach(function (box) {
+    var n = box.getAttribute("data-factors") + "F";
+    box.innerHTML = C.FACTORS.map(function (f) { return '<label><input type="checkbox" name="' + n + '" value="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join("");
+  });
+  $("comp-list").innerHTML = C.COMPETITORS.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join("");
+  $("comp-rows").innerHTML = [0, 1, 2].map(function (i) {
+    return '<div class="crow" id="crow' + i + '"' + (i ? " hidden" : "") + '><div class="crow-h">Competitor ' + (i + 1) + '</div>'
+      + '<div class="fld"><label for="c' + i + '-name">Name</label><input id="c' + i + '-name" type="text" list="comp-list" maxlength="80" autocomplete="off"></div>'
+      + '<div class="fld"><span class="lbl" id="c' + i + '-rl">Why are they more successful?</span><div class="pick sm" role="group" aria-labelledby="c' + i + '-rl">'
+      + C.REASONS.map(function (r) { return '<label><input type="checkbox" name="c' + i + '-reasons" value="' + r[0] + '"><span>' + esc(r[1]) + '</span></label>'; }).join("") + '</div></div>'
+      + '<div class="fld"><label for="c' + i + '-comment">Comment (optional)</label><input id="c' + i + '-comment" type="text" maxlength="300"></div></div>';
+  }).join("");
+  $("comp-add").addEventListener("click", function () {
+    var next = [1, 2].filter(function (i) { return $("crow" + i).hidden; })[0];
+    if (next != null) { $("crow" + next).hidden = false; $("c" + next + "-name").focus(); }
+    $("comp-add").hidden = !$("crow1").hidden && !$("crow2").hidden;
+  });
+  function areaRows(id, prefix, areas, ph) {
+    $(id).innerHTML = [0, 1, 2].map(function (i) {
+      return '<div class="arow"><span class="anum">' + (i + 1) + '</span>'
+        + '<div class="fld"><label class="sr" for="' + prefix + i + '-area">Area ' + (i + 1) + '</label><select id="' + prefix + i + '-area"><option value="">Area…</option>'
+        + areas.map(function (a) { return '<option value="' + a[0] + '">' + esc(a[1]) + '</option>'; }).join("") + '</select></div>'
+        + '<div class="fld"><label class="sr" for="' + prefix + i + '-text">' + esc(ph) + ' ' + (i + 1) + '</label><textarea id="' + prefix + i + '-text" maxlength="1000" placeholder="' + esc(ph) + '"></textarea></div></div>';
+    }).join("");
+  }
+  areaRows("sugg-rows", "sg", C.SUGG_AREAS, "Suggestion");
+  areaRows("meas-rows", "ms", C.AREAS, "Measure");
   $("country").insertAdjacentHTML("beforeend", C.MARKETS.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join("") + '<option value="__other">Other…</option>');
   /* Until the 15th, feedback is usually about the month that has just ended, so that month is preselected. */
-  var months = C.recentMonths(3), defIdx = new Date().getDate() <= 15 ? 1 : 0;
-  $("month").innerHTML = months.map(function (k, i) { return '<option value="' + k + '"' + (i === defIdx ? " selected" : "") + '>' + esc(C.monthLabel(k)) + '</option>'; }).join("");
-  function sendLabel() { return "Send feedback for " + C.monthLabel($("month").value); }
+  /* Months before FIRST_OPEN_MONTH are archived and no longer offered. */
+  var all3 = C.recentMonths(3), defKey = all3[new Date().getDate() <= 15 ? 1 : 0];
+  var months = all3.filter(function (k) { return k >= C.FIRST_OPEN_MONTH && k <= C.LAST_OPEN_MONTH; });
+  if (!months.length) months = [C.LAST_OPEN_MONTH];
+  if (months.indexOf(defKey) < 0) defKey = months[months.length - 1];
+  $("month").innerHTML = months.map(function (k) { return '<option value="' + k + '"' + (k === defKey ? " selected" : "") + '>' + esc(C.monthLabel(k)) + '</option>'; }).join("");
+  function curSet() { return C.setFor($("month").value); }
+  function sendLabel() { return curSet() === "monthly" ? "Send feedback for " + C.monthLabel($("month").value) : "Send " + C.SETS[curSet()].title.toLowerCase().replace(/^annual/, "annual"); }
   function showMonth() {
-    $("util-month").textContent = "Feedback for: " + C.monthLabel($("month").value);
+    var set = curSet(), info = C.SETS[set];
+    ["monthly", "annual2026"].forEach(function (k) { $("set-" + k).hidden = k !== set; });
+    $("hero-title").textContent = info.title; $("hero-eb").textContent = info.eyebrow; $("hero-sub").textContent = info.sub;
+    $("hm-q").textContent = info.questions + " questions"; $("hm-min").textContent = "About " + info.minutes + " minutes";
+    $("month-help").textContent = info.monthHelp;
+    document.title = "Lisca – " + info.title;
+    var nav = document.querySelector("nav.menu a.on"); if (nav) nav.textContent = info.title;
+    $("util-month").textContent = (set === "monthly" ? "Feedback for: " : info.title + " · ") + C.monthLabel($("month").value);
     $("hero-month").textContent = C.monthLabel($("month").value);
+    document.querySelectorAll(".q.bad").forEach(clearErr);
+    $("formerr").textContent = "";
     if (!busy) $("send").textContent = sendLabel();
+    if ($("prog-fill")) progress();
   }
   var busy = false;
-  showMonth();
   $("month").addEventListener("change", showMonth);
 
   try {
@@ -296,8 +445,24 @@ window.CSM = (function () {
   } catch (e) {}
 
   function radio(n) { var el = document.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; }
-  /* progress: the 8 numbered questions; optional ones count once something is filled in */
+  function checked(n) { return [].slice.call(document.querySelectorAll('input[name="' + n + '"]:checked')).map(function (x) { return x.value; }); }
+  function val(id) { return $(id).value.trim(); }
+  function comps() { return [0, 1, 2].map(function (i) { return { name: val("c" + i + "-name"), reasons: checked("c" + i + "-reasons"), comment: val("c" + i + "-comment") }; }); }
+  function arows(prefix) { return [0, 1, 2].map(function (i) { return { area: $(prefix + i + "-area").value, text: val(prefix + i + "-text") }; }); }
+  /* progress: the numbered questions; optional ones count once something is filled in */
   function progress() {
+    if (curSet() === "annual2026") {
+      var d = [
+        !!radio("yearRating") && !!radio("vs2025"),
+        checked("posF").length > 0, checked("negF").length > 0,
+        comps().some(function (c) { return c.name; }),
+        arows("sg").some(function (x) { return x.text; }),
+        arows("ms").some(function (x) { return x.text; })
+      ].filter(Boolean).length;
+      $("prog-fill").style.width = (d / 6 * 100) + "%";
+      $("prog-txt").textContent = d + " of 6 questions answered";
+      return;
+    }
     var done = [
       !!radio("salesRating"),
       radio("campaign") === "no" || (radio("campaign") === "yes" && !!radio("campaignRating")),
@@ -315,15 +480,20 @@ window.CSM = (function () {
     $("w-other").hidden = $("country").value !== "__other";
     $("fu-campaign").hidden = radio("campaign") !== "yes";
     $("fu-event").hidden = radio("event") !== "yes";
+    ["pos", "neg"].forEach(function (k) {
+      var on = checked(k + "F");
+      $("w-" + k + "Other").hidden = on.indexOf("other") < 0;
+      document.querySelectorAll('input[name="' + k + 'F"]').forEach(function (x) { x.disabled = !x.checked && on.length >= 3; });
+    });
   }
-  sync();
-
   function clearErr(q) { q.classList.remove("bad"); var e = q.querySelector(".qerr"); e.hidden = true; e.textContent = ""; var f = q.querySelector(".follow"); if (f) f.classList.remove("bad"); }
   function setErr(id, msg, follow) {
     var q = $(id); q.classList.add("bad"); var e = q.querySelector(".qerr"); e.textContent = msg; e.hidden = false;
     if (follow) q.querySelector(".follow").classList.add("bad");
     return q;
   }
+  showMonth();
+  sync();
   document.addEventListener("change", function (ev) {
     sync();
     var q = ev.target.closest(".q"); if (q && q.classList.contains("bad")) clearErr(q);
@@ -335,8 +505,22 @@ window.CSM = (function () {
 
   function collect() {
     var c = $("country").value === "__other" ? $("countryOther").value.trim() : $("country").value;
+    if (curSet() === "annual2026") {
+      var pf = checked("posF"), nf = checked("negF");
+      return {
+        name: $("name").value.trim(), country: c, month: $("month").value, set: "annual2026",
+        yearRating: +radio("yearRating") || null, vs2025: radio("vs2025") || null,
+        posFactors: pf, posOther: pf.indexOf("other") >= 0 ? val("posOther") : "", posDetail: val("posDetail"),
+        negFactors: nf, negOther: nf.indexOf("other") >= 0 ? val("negOther") : "", negDetail: val("negDetail"),
+        competitors: comps().filter(function (x) { return x.name; }), compRows: comps(),
+        suggestions: arows("sg").filter(function (x) { return x.text; }),
+        measures: arows("ms").filter(function (x) { return x.text; }),
+        website: $("website").value
+      };
+    }
     var camp = radio("campaign"), ev = radio("event");
     return {
+      set: "monthly",
       name: $("name").value.trim(), country: c, month: $("month").value,
       salesRating: +radio("salesRating") || null,
       campaign: camp || null, campaignRating: camp === "yes" ? (+radio("campaignRating") || null) : null,
@@ -352,6 +536,20 @@ window.CSM = (function () {
     var bad = [];
     document.querySelectorAll(".q.bad").forEach(clearErr);
     if (r.name.length < 2 || !r.country) bad.push(setErr("q-who", "Please add your name and choose your market."));
+    if (r.set === "annual2026") {
+      if (!r.yearRating) bad.push(setErr("q-yearRating", "Please choose a rating from 1 to 5."));
+      else if (!r.vs2025) bad.push(setErr("q-yearRating", "Please say how 2026 compares with 2025.", true));
+      [["pos", "q-posFactors"], ["neg", "q-negFactors"]].forEach(function (x) {
+        if (!r[x[0] + "Factors"].length) bad.push(setErr(x[1], "Please choose at least one factor."));
+        else if (r[x[0] + "Factors"].indexOf("other") >= 0 && !r[x[0] + "Other"]) bad.push(setErr(x[1], "Please name the other factor."));
+      });
+      if (r.compRows.some(function (c) { return !c.name && (c.reasons.length || c.comment); })) bad.push(setErr("q-competitors", "Please add the competitor's name."));
+      else if (r.competitors.some(function (c) { return !c.reasons.length; })) bad.push(setErr("q-competitors", "Please choose at least one reason for each competitor."));
+      if (r.suggestions.some(function (x) { return !x.area; })) bad.push(setErr("q-suggestions", "Please choose the area for each suggestion."));
+      if (!r.measures.length) bad.push(setErr("q-measures", "Please add at least one measure."));
+      else if (r.measures.some(function (x) { return !x.area; })) bad.push(setErr("q-measures", "Please choose the area for each measure."));
+      return bad;
+    }
     if (!r.salesRating) bad.push(setErr("q-salesRating", "Please choose a rating from 1 to 5."));
     if (!r.campaign) bad.push(setErr("q-campaign", "Please answer Yes or No."));
     else if (r.campaign === "yes" && !r.campaignRating) bad.push(setErr("q-campaign", "Please rate the response to the campaign.", true));
@@ -375,12 +573,14 @@ window.CSM = (function () {
       return;
     }
     busy = true; $("send").disabled = true; $("send").textContent = "Sending…";
+    delete r.compRows;
     C.submit(r).then(function (res) {
       try { localStorage.setItem(REMEMBER, JSON.stringify({ name: r.name, country: r.country })); } catch (e) {}
       showDone(r, res && res.updated);
     }, function (e) {
       var c = e && e.code;
       $("formerr").textContent = c === "network" ? "Could not reach the server. Check your connection and send again – your answers are still here."
+        : c === "closed_month" ? "This month is not open for feedback. Please choose another month."
         : c === "invalid" ? "Some answers could not be accepted (" + (e.field || "check the form") + "). Please review and send again."
         : "Sending failed (" + (c || "error") + "). Please try again in a moment.";
     }).then(function () { busy = false; $("send").disabled = false; $("send").textContent = sendLabel(); });
@@ -393,6 +593,22 @@ window.CSM = (function () {
     $("done-msg").textContent = updated
       ? "Your answers for this month have been updated."
       : "Your feedback has been received. If you need to correct something, send the form again for the same month – the latest version is kept.";
+    if (r.set === "annual2026") {
+      $("done-eb").textContent = r.country + " · " + C.SETS.annual2026.title;
+      var fl = function (ids, other) { return ids.map(function (x) { return x === "other" && other ? "Other: " + other : C.lbl(C.FACTORS, x); }).join(", "); };
+      var ar = [
+        ["Year 2026", r.yearRating + " / 5 · " + C.lbl(C.VS, r.vs2025).toLowerCase() + " than 2025"],
+        ["Positive factors", fl(r.posFactors, r.posOther)],
+        ["Negative factors", fl(r.negFactors, r.negOther)],
+        ["Competitors named", r.competitors.length ? r.competitors.map(function (c) { return c.name; }).join(", ") : "–"],
+        ["Suggestions for 2027", String(r.suggestions.length)],
+        ["Immediate measures", String(r.measures.length)]
+      ];
+      if (r.vs2025 === "same") ar[0][1] = r.yearRating + " / 5 · about the same as 2025";
+      $("recap").innerHTML = ar.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     var rows = [
       ["Sales this month", r.salesRating + " / 5"],
       ["Promotion campaign", yn(r.campaign) + (r.campaignRating ? " · response " + r.campaignRating + " / 5" : "")],
