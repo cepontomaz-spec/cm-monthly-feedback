@@ -168,7 +168,7 @@
       <div class="q has-ic" id="q-competitors"><span class="ibadge" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span>
         <span class="no">04 / 06</span>
         <h3 id="ha-competitors"></h3>
-        <p class="help">Optional – <b>you can name up to 3 competitors</b>. Pick a name from the list, or <b>type any other competitor</b> that is not on the list.</p>
+        <p class="help">Optional – <b>you can name as many competitors as you like (up to 10)</b>. Pick a name from the list, or <b>type any other competitor</b> that is not on the list.</p>
         <div class="ctl rowset" id="comp-rows"></div>
         <div class="more" id="comp-more" hidden>
           <span class="more-q" id="comp-more-q">Is there another competitor that is more successful in your market?</span>
@@ -401,27 +401,30 @@ window.CSM = (function () {
     box.innerHTML = (box.getAttribute("data-factors") === "neg" ? C.NEG_FACTORS : C.FACTORS).map(function (f) { return '<label><input type="checkbox" name="' + n + '" value="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join("");
   });
   $("comp-list").innerHTML = C.COMPETITORS.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join("");
-  $("comp-rows").innerHTML = [0, 1, 2].map(function (i) {
-    return '<div class="crow" id="crow' + i + '"' + (i ? " hidden" : "") + '><div class="crow-h">Competitor ' + (i + 1) + ' of 3</div>'
+  /* competitors: rows are added one by one, up to MAX_COMP */
+  var MAX_COMP = 10;
+  function compRow(i) {
+    return '<div class="crow" id="crow' + i + '"><div class="crow-h">Competitor ' + (i + 1) + '</div>'
       + '<div class="fld"><label for="c' + i + '-name">Name</label><input id="c' + i + '-name" type="text" list="comp-list" maxlength="80" autocomplete="off" placeholder="Choose from the list or type another name"><span class="hint-sm">Not on the list? Just type the competitor\'s name.</span></div>'
       + '<div class="fld"><span class="lbl" id="c' + i + '-rl">Why are they more successful?</span><div class="pick sm" role="group" aria-labelledby="c' + i + '-rl">'
       + C.REASONS.map(function (r) { return '<label><input type="checkbox" name="c' + i + '-reasons" value="' + r[0] + '"><span>' + esc(r[1]) + '</span></label>'; }).join("") + '</div></div>'
       + '<div class="fld"><label for="c' + i + '-comment">Comment (optional)</label><input id="c' + i + '-comment" type="text" maxlength="300"></div></div>';
-  }).join("");
+  }
+  $("comp-rows").innerHTML = compRow(0);
   /* more competitors: an add button, a question under each completed competitor, and a check before sending */
   var compDone = false;
-  function shownRows() { return [0, 1, 2].filter(function (i) { return !$("crow" + i).hidden; }).length; }
+  function shownRows() { return document.querySelectorAll("#comp-rows .crow").length; }
   function rowComplete(i) { return !!$("c" + i + "-name").value.trim() && document.querySelectorAll('input[name="c' + i + '-reasons"]:checked').length > 0; }
   function addComp() {
-    var next = [1, 2].filter(function (i) { return $("crow" + i).hidden; })[0];
-    if (next != null) { $("crow" + next).hidden = false; $("c" + next + "-name").focus(); }
-    compUi();
+    var n = shownRows();
+    if (n < MAX_COMP) { $("comp-rows").insertAdjacentHTML("beforeend", compRow(n)); $("c" + n + "-name").focus(); }
+    compUi(); progress();
   }
   function compUi() {
-    var n = shownRows(), last = n - 1, full = n >= 3;
+    var n = shownRows(), last = n - 1, full = n >= MAX_COMP;
     var ask = !full && !compDone && rowComplete(last);
     $("comp-more").hidden = !ask;
-    $("comp-more-q").textContent = n === 1 ? "Is there another competitor that is more successful in your market?" : "Is there a third competitor you would like to add?";
+    $("comp-more-q").textContent = n === 1 ? "Is there another competitor that is more successful in your market?" : "Is there one more competitor you would like to add?";
     $("comp-add").hidden = full || ask;
   }
   $("comp-add").addEventListener("click", addComp);
@@ -479,7 +482,7 @@ window.CSM = (function () {
   function radio(n) { var el = document.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; }
   function checked(n) { return [].slice.call(document.querySelectorAll('input[name="' + n + '"]:checked')).map(function (x) { return x.value; }); }
   function val(id) { return $(id).value.trim(); }
-  function comps() { return [0, 1, 2].map(function (i) { return { name: val("c" + i + "-name"), reasons: checked("c" + i + "-reasons"), comment: val("c" + i + "-comment") }; }); }
+  function comps() { var a = []; for (var j = 0; j < shownRows(); j++) a.push(j); return a.map(function (i) { return { name: val("c" + i + "-name"), reasons: checked("c" + i + "-reasons"), comment: val("c" + i + "-comment") }; }); }
   function arows(prefix) { return [0, 1, 2].map(function (i) { return { area: $(prefix + i + "-area").value, text: val(prefix + i + "-text") }; }); }
   /* progress: the numbered questions; optional ones count once something is filled in */
   function progress() {
@@ -604,20 +607,21 @@ window.CSM = (function () {
       var f = bad[0].querySelector("input:not([type=hidden]),select,textarea"); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 350);
       return;
     }
-    if (r.set === "annual2026" && !compDone && r.competitors.length < 3) { askMoreComps(r); return; }
+    if (r.set === "annual2026" && !compDone && r.competitors.length < MAX_COMP) { askMoreComps(r); return; }
     sendNow(r);
   });
   function askMoreComps(r) {
     var n = r.competitors.length;
     $("ask-t").textContent = n ? "Add another competitor?" : "Add a competitor?";
     $("ask-p").textContent = n
-      ? "You named " + n + " competitor" + (n > 1 ? "s" : "") + " (" + r.competitors.map(function (c) { return c.name; }).join(", ") + "). You can name up to 3 – is there another one that is more successful in your market?"
-      : "You have not named any competitors. If other brands sell better in your market, please name up to 3 – it helps us plan 2027.";
+      ? "You named " + n + " competitor" + (n > 1 ? "s" : "") + " (" + r.competitors.map(function (c) { return c.name; }).join(", ") + "). You can add more – is there another one that is more successful in your market?"
+      : "You have not named any competitors. If other brands sell better in your market, please name them – it helps us plan 2027.";
     $("ask-add").textContent = n ? "+ Add another competitor" : "+ Add a competitor";
     $("ask").hidden = false; $("ask-add").focus();
     $("ask-add").onclick = function () {
       $("ask").hidden = true;
-      if (n) addComp(); else $("c0-name").focus();
+      var empty = [].slice.call(document.querySelectorAll("#comp-rows .crow input[list]")).filter(function (x) { return !x.value.trim(); })[0];
+      if (empty) empty.focus(); else addComp();
       $("q-competitors").scrollIntoView({ behavior: "smooth", block: "start" });
     };
     $("ask-send").onclick = function () { $("ask").hidden = true; compDone = true; compUi(); sendNow(collect()); };

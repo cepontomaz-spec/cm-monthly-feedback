@@ -952,14 +952,16 @@ window.CSM = (function () {
   }
   function annualCsv(L) {
     var head = ["Month", "Market", "Name", C.A.yearRating, C.A.vs2025, "Positive factors", "Positive – other", "Most important positive factor", "Negative factors", "Negative – other", "Most important negative factor"];
-    [1, 2, 3].forEach(function (i) { head.push("Competitor " + i, "Competitor " + i + " – reasons", "Competitor " + i + " – comment"); });
+    var nc = Math.max(3, L.reduce(function (m, e) { return Math.max(m, (e.competitors || []).length); }, 0)), ci = [];
+    for (var q = 0; q < nc; q++) ci.push(q);
+    ci.forEach(function (i) { head.push("Competitor " + (i + 1), "Competitor " + (i + 1) + " – reasons", "Competitor " + (i + 1) + " – comment"); });
     [1, 2, 3].forEach(function (i) { head.push("Suggestion " + i + " – area", "Suggestion " + i); });
     [1, 2, 3].forEach(function (i) { head.push("Measure " + i + " – area", "Measure " + i); });
     head.push("Sent", "Times edited");
     var rows = L.map(function (e) {
       var r = [e.month, e.country, e.name, e.yearRating, C.lbl(C.VS, e.vs2025), (e.posFactors || []).map(function (x) { return C.lbl(C.FACTORS, x); }).join(", "), e.posOther || "", e.posDetail || "",
         (e.negFactors || []).map(function (x) { return C.negLbl(x); }).join(", "), e.negOther || "", e.negDetail || ""];
-      [0, 1, 2].forEach(function (i) { var c = (e.competitors || [])[i]; r.push(c ? c.name : "", c ? c.reasons.map(function (x) { return C.lbl(C.REASONS, x); }).join(", ") : "", c ? c.comment : ""); });
+      ci.forEach(function (i) { var c = (e.competitors || [])[i]; r.push(c ? c.name : "", c ? c.reasons.map(function (x) { return C.lbl(C.REASONS, x); }).join(", ") : "", c ? c.comment : ""); });
       [0, 1, 2].forEach(function (i) { var x = (e.suggestions || [])[i]; r.push(x ? C.lbl(C.AREAS, x.area) : "", x ? x.text : ""); });
       [0, 1, 2].forEach(function (i) { var x = (e.measures || [])[i]; r.push(x ? C.lbl(C.AREAS, x.area) : "", x ? x.text : ""); });
       r.push(e.submittedAt ? e.submittedAt.replace("T", " ").slice(0, 16) : "", e.revisions || 0);

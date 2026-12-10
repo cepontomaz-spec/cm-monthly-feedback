@@ -91,7 +91,7 @@ function validateAnnual(b, base) {
     negDetail: str(b.negDetail, 1500),
     competitors: (Array.isArray(b.competitors) ? b.competitors : [])
       .map((c) => ({ name: str(c && c.name, 80), reasons: pick(c && c.reasons, REASONS, REASONS.length), comment: str(c && c.comment, 300) }))
-      .filter((c) => c.name).slice(0, 3),
+      .filter((c) => c.name).slice(0, 10),
     suggestions: areaRows(b.suggestions, SUGG_AREAS, 3),
     measures: areaRows(b.measures, AREAS, 3),
   };
